@@ -260,7 +260,7 @@ p {
 .team-card {
     background: rgba(2, 5, 10, 0.8);
     border: 1px solid rgba(0, 255, 255, 0.15);
-    padding: clamp(20px, 4vw, 30px);
+    padding: clamp(15px, 2vw, 20px);
     border-radius: 8px;
     backdrop-filter: blur(10px);
     transition: all 0.3s ease;
@@ -286,7 +286,7 @@ p {
 
 .team-card h3 {
     font-family: 'Rajdhani';
-    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-size: clamp(1.2rem, 3vw, 1.5rem);
     color: #FFF;
     margin-bottom: 5px;
     line-height: 1;
@@ -295,16 +295,16 @@ p {
 .team-card .title {
     font-family: 'Share Tech Mono';
     color: var(--cyan);
-    font-size: clamp(0.75rem, 2vw, 0.9rem);
-    margin-bottom: 15px;
+    font-size: clamp(0.7rem, 2vw, 0.85rem);
+    margin-bottom: 10px;
     display: block;
     letter-spacing: 2px;
 }
 
 .team-card p {
-    font-size: clamp(0.85rem, 2vw, 0.95rem);
+    font-size: clamp(0.85rem, 1.5vw, 0.95rem);
     color: var(--text-muted);
-    line-height: 1.5;
+    line-height: 1.4;
     margin: 0;
 }
 

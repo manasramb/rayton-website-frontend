@@ -185,13 +185,6 @@ gsap.registerPlugin(ScrollTrigger);
           .to(waferGroup.scale, { x: 1.2, y: 1.2, z: 1.2, duration: 3, ease: "power1.inOut" }, "-=3");
         swapUI("#sec-partners", "#sec-team", "ACCESSING LEADERSHIP NODE", "nav-investors", "INTEGRATION PROTOCOL INITIATED", "nav-partners");
 
-        const teamCards = document.querySelectorAll('#sec-team .team-card');
-        if (teamCards.length >= 6) {
-            tl.from([teamCards[0], teamCards[1]], { opacity: 0, y: 50, duration: 0.6 }, "+=0.2")
-              .from([teamCards[2], teamCards[3]], { opacity: 0, y: 50, duration: 0.6 }, "+=0.2")
-              .from([teamCards[4], teamCards[5]], { opacity: 0, y: 50, duration: 0.6 }, "+=0.2");
-        }
-
         // PHASE 7: Team -> Contact
         tl.to(waferGroup.rotation, { x: 0, y: 0, z: 0, duration: 3, ease: "power2.inOut" }, "+=0.2")
           .to(waferGroup.position, { z: -5, duration: 3, ease: "power2.inOut" }, "-=3");
