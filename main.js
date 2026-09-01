@@ -148,7 +148,7 @@ gsap.registerPlugin(ScrollTrigger);
         swapUI("#sec-hero", "#sec-problem", "ANALYZING BULK CRYSTAL", "nav-products", "AWAITING SEQUENCE", "nav-home");
 
         // PHASE 2: Problem -> Tech
-        tl.to(waferGroup.position, { x: -crystalShiftX, duration: 3, ease: "power1.inOut" }, "+=1") 
+        tl.to(waferGroup.position, { x: -crystalShiftX, duration: 3, ease: "power1.inOut" }, "+=0.2") 
           .to(particleBeam.material, { opacity: 0.8, duration: 0.5 }, "-=2") 
           .to(particleBeam.position, { y: 0, duration: 1.5, ease: "power4.in" }, "-=1.5") 
           .to(spotLight, { intensity: 50, duration: 0.5, yoyo: true, repeat: 1 }, "-=0.5") 
@@ -156,7 +156,7 @@ gsap.registerPlugin(ScrollTrigger);
         swapUI("#sec-problem", "#sec-tech", "ION-IMPLANTATION ACTIVE", "nav-tech", "ANALYZING BULK CRYSTAL", "nav-products");
 
         // PHASE 3: Tech -> Yield
-        tl.to(waferGroup.position, { x: isMobile ? 0 : 4, duration: 3, ease: "power2.inOut" }, "+=1")
+        tl.to(waferGroup.position, { x: isMobile ? 0 : 4, duration: 3, ease: "power2.inOut" }, "+=0.2")
           .to(waferGroup.rotation, { x: 0, duration: 3, ease: "power2.inOut" }, "-=3"); 
         
         wafers.forEach((wafer, i) => {
@@ -166,31 +166,38 @@ gsap.registerPlugin(ScrollTrigger);
         swapUI("#sec-tech", "#sec-yield", "EXFOLIATION COMPLETE : 10X MULTIPLIER", "nav-tech", "ION-IMPLANTATION ACTIVE", "nav-tech");
 
         // PHASE 4: Yield -> Apps
-        tl.to(waferGroup.position, { x: isMobile ? 0 : -8, z: 15, duration: 4, ease: "power1.inOut" }, "+=1") 
-          .to(waferGroup.rotation, { x: Math.PI / 2, y: Math.PI / 8, duration: 4, ease: "power1.inOut" }, "-=4"); 
+        tl.to(waferGroup.position, { x: isMobile ? 0 : -8, z: 15, duration: 3, ease: "power1.inOut" }, "+=0.2") 
+          .to(waferGroup.rotation, { x: Math.PI / 2, y: Math.PI / 8, duration: 3, ease: "power1.inOut" }, "-=3"); 
         swapUI("#sec-yield", "#sec-apps", "DEPLOYING TO FOUNDRY", "nav-apps", "EXFOLIATION COMPLETE : 10X MULTIPLIER", "nav-tech");
 
         // PHASE 5: Apps -> Partners
-        tl.to(waferGroup.position, { x: 0, y: 0, z: -15, duration: 4, ease: "power2.inOut" }, "+=1")
-          .to(waferGroup.rotation, { x: Math.PI / 2, y: 0, z: Math.PI / 2, duration: 4, ease: "power2.inOut" }, "-=4");
+        tl.to(waferGroup.position, { x: 0, y: 0, z: -15, duration: 3, ease: "power2.inOut" }, "+=0.2")
+          .to(waferGroup.rotation, { x: Math.PI / 2, y: 0, z: Math.PI / 2, duration: 3, ease: "power2.inOut" }, "-=3");
         
         wafers.forEach((wafer, i) => {
             const rackDistance = (i - numWafers/2) * 1.5; 
-            tl.to(wafer.position, { y: rackDistance, duration: 3, ease: "power2.inOut" }, "-=4");
+            tl.to(wafer.position, { y: rackDistance, duration: 3, ease: "power2.inOut" }, "-=3");
         });
         swapUI("#sec-apps", "#sec-partners", "INTEGRATION PROTOCOL INITIATED", "nav-partners", "DEPLOYING TO FOUNDRY", "nav-apps");
 
         // PHASE 6: Partners -> Team (Leadership)
-        tl.to(waferGroup.rotation, { y: Math.PI, duration: 4, ease: "power1.inOut" }, "+=1")
-          .to(waferGroup.scale, { x: 1.2, y: 1.2, z: 1.2, duration: 4, ease: "power1.inOut" }, "-=4");
+        tl.to(waferGroup.rotation, { y: Math.PI, duration: 3, ease: "power1.inOut" }, "+=0.2")
+          .to(waferGroup.scale, { x: 1.2, y: 1.2, z: 1.2, duration: 3, ease: "power1.inOut" }, "-=3");
         swapUI("#sec-partners", "#sec-team", "ACCESSING LEADERSHIP NODE", "nav-investors", "INTEGRATION PROTOCOL INITIATED", "nav-partners");
 
+        const teamCards = document.querySelectorAll('#sec-team .team-card');
+        if (teamCards.length >= 6) {
+            tl.from([teamCards[0], teamCards[1]], { opacity: 0, y: 50, duration: 0.6 }, "+=0.2")
+              .from([teamCards[2], teamCards[3]], { opacity: 0, y: 50, duration: 0.6 }, "+=0.2")
+              .from([teamCards[4], teamCards[5]], { opacity: 0, y: 50, duration: 0.6 }, "+=0.2");
+        }
+
         // PHASE 7: Team -> Contact
-        tl.to(waferGroup.rotation, { x: 0, y: 0, z: 0, duration: 4, ease: "power2.inOut" }, "+=1")
-          .to(waferGroup.position, { z: -5, duration: 4, ease: "power2.inOut" }, "-=4");
+        tl.to(waferGroup.rotation, { x: 0, y: 0, z: 0, duration: 3, ease: "power2.inOut" }, "+=0.2")
+          .to(waferGroup.position, { z: -5, duration: 3, ease: "power2.inOut" }, "-=3");
         swapUI("#sec-team", "#sec-contact", "AWAITING USER INPUT", "nav-contact", "ACCESSING LEADERSHIP NODE", "nav-investors");
 
-        tl.to({}, { duration: 2 });
+        tl.to({}, { duration: 0.5 });
 
         // ========================================================
         // 3. NAVIGATION HANDLERS
@@ -228,3 +235,51 @@ gsap.registerPlugin(ScrollTrigger);
             const el = document.getElementById(id);
             if (el) el.addEventListener('click', handleNavClick);
         });
+
+        // ========================================================
+        // 4. CONTACT FORM HANDLER
+        // ========================================================
+        const contactForm = document.getElementById('contact-form');
+        const formResult = document.getElementById('form-result');
+        
+        if (contactForm) {
+            contactForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(contactForm);
+                const object = Object.fromEntries(formData);
+                const json = JSON.stringify(object);
+                
+                formResult.style.display = 'block';
+                formResult.className = 'form-result';
+                formResult.innerText = 'Transmitting...';
+                
+                fetch('https://api.web3forms.com/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: json
+                })
+                .then(async (response) => {
+                    let json = await response.json();
+                    if (response.status == 200) {
+                        formResult.classList.add('success');
+                        formResult.innerText = 'Inquiry Received. We will get back to you.';
+                        contactForm.reset();
+                    } else {
+                        formResult.classList.add('error');
+                        formResult.innerText = json.message || 'Something went wrong!';
+                    }
+                })
+                .catch(error => {
+                    formResult.classList.add('error');
+                    formResult.innerText = 'Network error. Please try again later.';
+                })
+                .then(function() {
+                    setTimeout(() => {
+                        formResult.style.display = 'none';
+                    }, 5000);
+                });
+            });
+        }
