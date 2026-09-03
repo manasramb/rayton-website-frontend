@@ -211,13 +211,7 @@ nav {
     justify-content: center;
 }
 
-/* Ensure the pillars grid can be overridden responsively */
-.pillars-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    gap: 15px;
-    margin: 25px 0;
-}
+/* Removed obsolete pillars-grid */
 
 .content-box {
     width: 100%;
@@ -467,7 +461,7 @@ p {
 
 /* Layout overrides for new sections */
 #sec-partners {
-    justify-content: flex-start;
+    justify-content: center;
 }
 
 #sec-contact {
@@ -654,6 +648,382 @@ p {
 
 
 /* ========================================================
+   PARTNERS SECTION — SPLIT SCREEN ARCHITECTURE
+   ======================================================== */
+
+.partners-split-container {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 24px;
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    max-height: calc(100vh - var(--nav-height) - 40px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 255, 255, 0.3) transparent;
+    padding: 4px;
+}
+
+.partners-split-container::-webkit-scrollbar {
+    width: 4px;
+}
+
+.partners-split-container::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.partners-split-container::-webkit-scrollbar-thumb {
+    background: rgba(0, 255, 255, 0.3);
+    border-radius: 2px;
+}
+
+.partners-card {
+    background: rgba(2, 6, 14, 0.72);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(0, 255, 255, 0.12);
+    border-radius: 16px;
+    padding: clamp(20px, 2.5vw, 32px);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.8);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.3s ease;
+}
+
+.partners-card:hover {
+    border-color: rgba(0, 255, 255, 0.22);
+}
+
+.partners-lead {
+    font-size: clamp(0.9rem, 1.1vw, 1.05rem);
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-bottom: 16px;
+}
+
+/* Ecosystem Chips */
+.partner-chips-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.partner-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: rgba(0, 255, 255, 0.04);
+    border: 1px solid rgba(0, 255, 255, 0.18);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--cyan);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    transition: all 0.25s ease;
+}
+
+.partner-chip:hover {
+    background: rgba(0, 255, 255, 0.1);
+    border-color: rgba(0, 255, 255, 0.4);
+    transform: translateY(-1px);
+}
+
+.chip-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 6px var(--cyan);
+}
+
+/* 2x2 Value Matrix */
+.matrix-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.matrix-cell {
+    background: rgba(0, 255, 255, 0.02);
+    border: 1px solid rgba(0, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
+}
+
+.matrix-cell:hover {
+    background: rgba(0, 255, 255, 0.06);
+    border-color: rgba(0, 255, 255, 0.3);
+    transform: translateY(-2px);
+}
+
+.matrix-icon {
+    color: var(--cyan);
+    background: rgba(0, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.matrix-cell:hover .matrix-icon {
+    background: rgba(0, 255, 255, 0.18);
+    transform: scale(1.05);
+}
+
+.matrix-info h4 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #FFF;
+    margin-bottom: 3px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    line-height: 1.2;
+}
+
+.matrix-info p {
+    font-size: 0.78rem;
+    line-height: 1.35;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+/* U.S. Manufacturing Console (Right Panel) */
+.partners-mfg-card {
+    background: linear-gradient(160deg, rgba(2, 8, 18, 0.85) 0%, rgba(1, 4, 10, 0.9) 100%);
+    border: 1px solid rgba(0, 255, 255, 0.18);
+    position: relative;
+}
+
+.partners-mfg-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 24px;
+    height: 2px;
+    background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan);
+}
+
+.partners-mfg-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 24px;
+    height: 2px;
+    background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan);
+}
+
+.mfg-console-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(0, 255, 255, 0.1);
+    margin-bottom: 16px;
+}
+
+.console-tag {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--cyan);
+    letter-spacing: 1.2px;
+}
+
+.pulse-indicator {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #00FF88;
+    box-shadow: 0 0 8px #00FF88;
+    animation: pulseDot 2s infinite ease-in-out;
+}
+
+@keyframes pulseDot {
+    0%, 100% { opacity: 0.4; transform: scale(0.9); }
+    50% { opacity: 1; transform: scale(1.1); }
+}
+
+.classification-badge {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.62rem;
+    padding: 3px 8px;
+    border-radius: 3px;
+    background: rgba(0, 255, 255, 0.08);
+    border: 1px solid rgba(0, 255, 255, 0.25);
+    color: #FFF;
+    letter-spacing: 1px;
+}
+
+.mfg-title-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.us-flag-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: rgba(0, 255, 255, 0.06);
+    border: 1px solid rgba(0, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--cyan);
+    flex-shrink: 0;
+}
+
+.mfg-title-area h3 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.25rem;
+    color: #FFF;
+    margin: 0;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+.mfg-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--cyan);
+    letter-spacing: 0.8px;
+    display: block;
+    margin-top: 2px;
+}
+
+.mfg-desc {
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+}
+
+.mfg-spec-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 18px;
+}
+
+.mfg-spec-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: rgba(0, 255, 255, 0.02);
+    border-left: 2px solid var(--cyan);
+    padding: 7px 10px;
+    border-radius: 0 6px 6px 0;
+    transition: background 0.2s ease;
+}
+
+.mfg-spec-item:hover {
+    background: rgba(0, 255, 255, 0.05);
+}
+
+.spec-check {
+    color: var(--cyan);
+    font-family: 'Share Tech Mono', monospace;
+    font-weight: bold;
+    font-size: 0.82rem;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.spec-content strong {
+    display: block;
+    color: #FFF;
+    font-weight: 600;
+    font-size: 0.82rem;
+    margin-bottom: 1px;
+}
+
+.spec-content span {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.3;
+    display: block;
+}
+
+.mfg-stat-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding-top: 12px;
+    border-top: 1px solid rgba(0, 255, 255, 0.1);
+    margin-top: auto;
+}
+
+.mfg-stat {
+    text-align: center;
+}
+
+.mfg-stat-num {
+    display: block;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--cyan);
+    line-height: 1;
+    text-shadow: 0 0 10px rgba(0, 255, 255, 0.25);
+}
+
+.mfg-stat-label {
+    display: block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--text-muted);
+    letter-spacing: 0.8px;
+    margin-top: 3px;
+}
+
+.mfg-stat-divider {
+    width: 1px;
+    height: 24px;
+    background: rgba(0, 255, 255, 0.15);
+}
+
+/* Animations for active section */
+.data-section.active .partners-overview-card {
+    animation: partnerCardFadeIn 0.6s forwards cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.data-section.active .partners-mfg-card {
+    animation: partnerCardFadeIn 0.6s 0.12s forwards cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes partnerCardFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ========================================================
    RESPONSIVE DESIGN — HARD-LOCKED BREAKPOINTS
    ======================================================== */
 
@@ -682,8 +1052,10 @@ p {
         max-height: calc(100vh - var(--nav-height) - 40px);
     }
 
-    .us-mfg-banner {
-        min-height: 200px;
+    .partners-split-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        max-height: calc(100vh - var(--nav-height) - 30px);
     }
 
     .telemetry {
@@ -795,16 +1167,33 @@ p {
         grid-template-columns: 1fr;
     }
 
-    .pillars-grid {
-        grid-template-columns: repeat(2, 1fr);
+    .partners-split-container {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        max-height: calc(100vh - var(--nav-height) - 30px);
     }
 
-    .us-mfg-banner {
-        min-height: 180px;
+    .matrix-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
     }
 
-    .us-mfg-content {
-        padding: 15px;
+    .partner-chips-container {
+        gap: 6px;
+    }
+
+    .partner-chip {
+        font-size: 0.68rem;
+        padding: 4px 10px;
+    }
+
+    .mfg-stat-footer {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .mfg-stat-divider {
+        display: none;
     }
 
     .btn-group {
@@ -848,92 +1237,10 @@ p {
         letter-spacing: 4px;
     }
 
-    .pillars-grid {
-        grid-template-columns: 1fr;
-    }
+
 
     .check-list {
         columns: 1 !important;
     }
 }
 
-
-/* --- PARTNER SECTION ANIMATIONS & FLARE --- */
-
-/* Pillar Cards */
-.pillar-card {
-    background: rgba(0, 255, 255, 0.02);
-    padding: 15px;
-    border: 1px solid rgba(0, 255, 255, 0.1);
-    border-radius: 6px;
-    text-align: center;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    opacity: 0;
-    transform: translateY(30px);
-}
-
-.data-section.active .pillar-card {
-    animation: pillarFadeUp 0.6s forwards;
-}
-
-.data-section.active .pillar-card:nth-child(1) {
-    animation-delay: 0.1s;
-}
-
-.data-section.active .pillar-card:nth-child(2) {
-    animation-delay: 0.3s;
-}
-
-.data-section.active .pillar-card:nth-child(3) {
-    animation-delay: 0.5s;
-}
-
-.data-section.active .pillar-card:nth-child(4) {
-    animation-delay: 0.7s;
-}
-
-@keyframes pillarFadeUp {
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.pillar-card:hover {
-    transform: translateY(-8px) scale(1.05);
-    border-color: var(--cyan);
-    box-shadow: 0 10px 25px rgba(0, 255, 255, 0.2);
-    background: rgba(0, 255, 255, 0.08);
-}
-
-/* US Mfg Banner */
-.us-mfg-banner {
-    position: relative;
-    border-radius: 8px;
-    border: 1px solid rgba(0, 255, 255, 0.2);
-    margin-top: 30px;
-    overflow: hidden;
-    min-height: 250px;
-    opacity: 0;
-    background:
-        radial-gradient(circle at 100% 50%, rgba(0, 255, 255, 0.15) 0%, transparent 60%),
-        linear-gradient(45deg, rgba(2, 5, 10, 1) 0%, rgba(10, 15, 25, 1) 100%);
-}
-
-.data-section.active .us-mfg-banner {
-    animation: bannerFadeIn 1s forwards;
-    animation-delay: 0.8s;
-}
-
-@keyframes bannerFadeIn {
-    to {
-        opacity: 1;
-    }
-}
-
-.us-mfg-content {
-    position: relative;
-    z-index: 2;
-    padding: 25px;
-    border-left: 3px solid var(--cyan);
-}
