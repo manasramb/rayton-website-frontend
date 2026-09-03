@@ -316,6 +316,27 @@ p {
     color: var(--text-muted);
 }
 
+/* Team section container */
+#sec-team > div {
+    max-height: calc(100vh - var(--nav-height) - 40px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 255, 255, 0.3) transparent;
+}
+
+#sec-team > div::-webkit-scrollbar {
+    width: 4px;
+}
+
+#sec-team > div::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#sec-team > div::-webkit-scrollbar-thumb {
+    background: rgba(0, 255, 255, 0.3);
+    border-radius: 2px;
+}
+
 /* The Team Grid */
 .team-grid {
     display: grid;
@@ -421,6 +442,62 @@ p {
 
 .btn-secondary:hover {
     background: rgba(0, 255, 255, 0.1);
+}
+
+/* Button animation & feedback states */
+.btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.85;
+}
+
+.btn-spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(0, 0, 0, 0.25);
+    border-top-color: #000;
+    border-radius: 50%;
+    animation: btnSpinnerRotate 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+@keyframes btnSpinnerRotate {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.btn.btn-sending {
+    background: var(--cyan) !important;
+    color: #000 !important;
+    border-color: var(--cyan) !important;
+    cursor: wait !important;
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.4) !important;
+    letter-spacing: 2px;
+}
+
+.btn.btn-success {
+    background: #00FF88 !important;
+    border-color: #00FF88 !important;
+    color: #000 !important;
+    box-shadow: 0 0 25px rgba(0, 255, 136, 0.5) !important;
+    animation: btnPulseSuccess 0.4s ease-out;
+    letter-spacing: 2px;
+}
+
+@keyframes btnPulseSuccess {
+    0% { transform: scale(0.97); }
+    50% { transform: scale(1.02); }
+    100% { transform: scale(1); }
+}
+
+.btn.btn-error {
+    background: #FF3344 !important;
+    border-color: #FF3344 !important;
+    color: #FFF !important;
+    box-shadow: 0 0 20px rgba(255, 51, 68, 0.4) !important;
+    letter-spacing: 2px;
 }
 
 /* Lists */

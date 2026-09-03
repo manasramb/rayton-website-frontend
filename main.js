@@ -289,21 +289,55 @@ gsap.registerPlugin(ScrollTrigger);
         }
 
         // ========================================================
-        // 5. CONTACT FORM HANDLER
+        // 5. PARTNER CTA: TECHNICAL DISCUSSION SCROLL & PREFILL
+        // ========================================================
+        const btnPartnerTech = document.getElementById('btn-partner-tech');
+        if (btnPartnerTech) {
+            btnPartnerTech.addEventListener('click', (e) => {
+                e.preventDefault();
+                
+                // Pre-fill "Preferred Next Step" dropdown to "Technical Discussion"
+                const nextStepSelect = document.querySelector('#contact-form select[name="next_step"]');
+                if (nextStepSelect) {
+                    nextStepSelect.value = "Technical Discussion";
+                    nextStepSelect.dispatchEvent(new Event('change'));
+                }
+
+                // Smoothly scroll to the Contact section
+                const totalScroll = document.body.scrollHeight - window.innerHeight;
+                window.scrollTo({
+                    top: navMap['nav-contact'] * totalScroll,
+                    behavior: 'smooth'
+                });
+                
+                closeHamburger();
+            });
+        }
+
+        // ========================================================
+        // 6. CONTACT FORM HANDLER WITH ANIMATED BUTTON FEEDBACK
         // ========================================================
         const contactForm = document.getElementById('contact-form');
         const formResult = document.getElementById('form-result');
+        const submitBtn = document.getElementById('contact-submit-btn') || contactForm?.querySelector('button[type="submit"]');
         
         if (contactForm) {
             contactForm.addEventListener('submit', function(e) {
                 e.preventDefault();
+                
+                const originalBtnContent = submitBtn ? submitBtn.innerHTML : 'Submit Inquiry';
+                
+                // 1. Animated sending state on button
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.classList.remove('btn-success', 'btn-error');
+                    submitBtn.classList.add('btn-sending');
+                    submitBtn.innerHTML = '<span class="btn-spinner"></span> SENDING INQUIRY...';
+                }
+                
                 const formData = new FormData(contactForm);
                 const object = Object.fromEntries(formData);
                 const json = JSON.stringify(object);
-                
-                formResult.style.display = 'block';
-                formResult.className = 'form-result';
-                formResult.innerText = 'Transmitting...';
                 
                 fetch('https://api.web3forms.com/submit', {
                     method: 'POST',
@@ -316,22 +350,61 @@ gsap.registerPlugin(ScrollTrigger);
                 .then(async (response) => {
                     let json = await response.json();
                     if (response.status == 200) {
-                        formResult.classList.add('success');
-                        formResult.innerText = 'Inquiry Received. We will get back to you.';
+                        // 2. Animated acknowledgment on button
+                        if (submitBtn) {
+                            submitBtn.classList.remove('btn-sending');
+                            submitBtn.classList.add('btn-success');
+                            submitBtn.innerHTML = '✓ INQUIRY RECEIVED';
+                        }
                         contactForm.reset();
+                        
+                        setTimeout(() => {
+                            if (submitBtn) {
+                                submitBtn.classList.remove('btn-success');
+                                submitBtn.disabled = false;
+                                submitBtn.innerHTML = originalBtnContent;
+                            }
+                        }, 4000);
                     } else {
-                        formResult.classList.add('error');
-                        formResult.innerText = json.message || 'Something went wrong!';
+                        if (submitBtn) {
+                            submitBtn.classList.remove('btn-sending');
+                            submitBtn.classList.add('btn-error');
+                            submitBtn.innerHTML = '✕ TRANSMISSION ERROR';
+                        }
+                        if (formResult) {
+                            formResult.style.display = 'block';
+                            formResult.className = 'form-result error';
+                            formResult.innerText = json.message || 'Something went wrong!';
+                        }
+                        setTimeout(() => {
+                            if (submitBtn) {
+                                submitBtn.classList.remove('btn-error');
+                                submitBtn.disabled = false;
+                                submitBtn.innerHTML = originalBtnContent;
+                            }
+                            if (formResult) formResult.style.display = 'none';
+                        }, 4000);
                     }
                 })
                 .catch(error => {
-                    formResult.classList.add('error');
-                    formResult.innerText = 'Network error. Please try again later.';
-                })
-                .then(function() {
+                    if (submitBtn) {
+                        submitBtn.classList.remove('btn-sending');
+                        submitBtn.classList.add('btn-error');
+                        submitBtn.innerHTML = '✕ NETWORK ERROR';
+                    }
+                    if (formResult) {
+                        formResult.style.display = 'block';
+                        formResult.className = 'form-result error';
+                        formResult.innerText = 'Network error. Please try again later.';
+                    }
                     setTimeout(() => {
-                        formResult.style.display = 'none';
-                    }, 5000);
+                        if (submitBtn) {
+                            submitBtn.classList.remove('btn-error');
+                            submitBtn.disabled = false;
+                            submitBtn.innerHTML = originalBtnContent;
+                        }
+                        if (formResult) formResult.style.display = 'none';
+                    }, 4000);
                 });
             });
         }
