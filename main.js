@@ -5,6 +5,29 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
         // ========================================================
+        // 0. DYNAMIC BODY HEIGHT & MOBILE DETECTION
+        // ========================================================
+        const NUM_SECTIONS = 7; // hero, problem, tech, yield, apps, partners, team, contact = 7 transitions
+        const SECTION_SCROLL_MULTIPLIER = 1.4; // scroll distance per section in vh
+
+        function computeBodyHeight() {
+            return Math.round(window.innerHeight * NUM_SECTIONS * SECTION_SCROLL_MULTIPLIER);
+        }
+
+        function setBodyHeight() {
+            document.body.style.height = computeBodyHeight() + 'px';
+            ScrollTrigger.refresh();
+        }
+
+        // Set on load
+        setBodyHeight();
+
+        // Reactive isMobile — rechecked on resize
+        function getIsMobile() {
+            return window.innerWidth < 768;
+        }
+
+        // ========================================================
         // 1. THREE.JS: THE EXFOLIATION ENGINE
         // ========================================================
         const container = document.getElementById('webgl-container');
@@ -84,11 +107,17 @@ gsap.registerPlugin(ScrollTrigger);
         }
         animate();
 
+        // Debounced resize handler
+        let resizeTimer;
         window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            updateCameraZ();
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                updateCameraZ();
+                setBodyHeight();
+            }, 150);
         });
 
         // ========================================================
@@ -138,9 +167,9 @@ gsap.registerPlugin(ScrollTrigger);
               }, "-=0.5");
         }
 
-        // Use variables for 3D positioning so we can adjust for mobile screens dynamically
-        const isMobile = window.innerWidth < 768;
-        const crystalShiftX = isMobile ? 0 : 5; // Don't shift crystal left/right on mobile, keep it center behind the glass panel
+        // Use getter function so mobile flag is always current
+        const isMobile = getIsMobile();
+        const crystalShiftX = isMobile ? 0 : 5;
 
         // PHASE 1: Hero -> Problem
         tl.to(waferGroup.scale, { x: 1.5, y: 1.5, z: 1.5, duration: 3, ease: "power1.inOut" }, 0)
@@ -217,11 +246,14 @@ gsap.registerPlugin(ScrollTrigger);
                     behavior: 'smooth'
                 });
             }
+            // Close hamburger menu on nav click (mobile)
+            closeHamburger();
         }
 
         document.getElementById('nav-brand').addEventListener('click', (e) => {
             e.preventDefault();
             window.scrollTo({ top: 0, behavior: 'smooth' });
+            closeHamburger();
         });
 
         Object.keys(navMap).forEach(id => {
@@ -230,7 +262,34 @@ gsap.registerPlugin(ScrollTrigger);
         });
 
         // ========================================================
-        // 4. CONTACT FORM HANDLER
+        // 4. HAMBURGER MENU HANDLER
+        // ========================================================
+        const hamburgerBtn = document.getElementById('hamburger-btn');
+        const navLinksEl = document.getElementById('nav-links');
+
+        function closeHamburger() {
+            if (hamburgerBtn && navLinksEl) {
+                hamburgerBtn.classList.remove('active');
+                navLinksEl.classList.remove('open');
+            }
+        }
+
+        if (hamburgerBtn && navLinksEl) {
+            hamburgerBtn.addEventListener('click', () => {
+                hamburgerBtn.classList.toggle('active');
+                navLinksEl.classList.toggle('open');
+            });
+
+            // Close menu when scrolling (GSAP scroll)
+            window.addEventListener('scroll', () => {
+                if (navLinksEl.classList.contains('open')) {
+                    closeHamburger();
+                }
+            }, { passive: true });
+        }
+
+        // ========================================================
+        // 5. CONTACT FORM HANDLER
         // ========================================================
         const contactForm = document.getElementById('contact-form');
         const formResult = document.getElementById('form-result');

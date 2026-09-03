@@ -4,7 +4,8 @@
     --cyan-glow: rgba(0, 255, 255, 0.5);
     --text-main: #FFFFFF;
     --text-muted: #C8D1E0;
-    /* Brighter for readability */
+    /* Nav height tokens — consumed by sections for padding-top */
+    --nav-height: 70px;
 }
 
 * {
@@ -18,7 +19,7 @@ body {
     color: var(--text-main);
     font-family: 'Inter', sans-serif;
     overflow-x: hidden;
-    height: 8500px;
+    /* height is set dynamically by JS — no hardcoded value */
     scrollbar-width: none;
 }
 
@@ -41,15 +42,19 @@ body::-webkit-scrollbar {
 nav {
     position: fixed;
     top: 0;
+    left: 0;
     width: 100%;
-    padding: 20px 5%;
+    height: var(--nav-height);
+    padding: 0 5%;
     display: flex;
     justify-content: space-between;
     align-items: center;
     z-index: 1000;
-    mix-blend-mode: difference;
-    flex-wrap: wrap;
-    gap: 15px;
+    /* Solid background — no mix-blend-mode, no disappearing text */
+    background: rgba(0, 2, 5, 0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(0, 255, 255, 0.08);
 }
 
 .brand {
@@ -59,6 +64,7 @@ nav {
     letter-spacing: 6px;
     color: #FFF;
     text-decoration: none;
+    flex-shrink: 0;
 }
 
 .brand span {
@@ -67,13 +73,15 @@ nav {
 
 .nav-links {
     display: flex;
-    gap: clamp(15px, 3vw, 40px);
+    gap: clamp(15px, 2.5vw, 35px);
     font-family: 'Share Tech Mono';
     text-transform: uppercase;
     letter-spacing: 1px;
-    font-size: clamp(0.7rem, 1.5vw, 0.9rem);
-    flex-wrap: wrap;
-    justify-content: center;
+    font-size: clamp(0.7rem, 1.2vw, 0.85rem);
+    align-items: center;
+    /* NO flex-wrap on desktop — single row always */
+    flex-wrap: nowrap;
+    white-space: nowrap;
 }
 
 .nav-links a {
@@ -85,6 +93,53 @@ nav {
 .nav-links a:hover,
 .nav-links a.nav-active {
     color: var(--cyan);
+}
+
+/* --- HAMBURGER BUTTON (hidden on desktop) --- */
+.hamburger {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    width: 36px;
+    height: 36px;
+    background: none;
+    border: 1px solid rgba(0, 255, 255, 0.3);
+    border-radius: 4px;
+    cursor: pointer;
+    z-index: 1001;
+    padding: 6px;
+    flex-shrink: 0;
+    transition: border-color 0.3s;
+}
+
+.hamburger:hover {
+    border-color: var(--cyan);
+}
+
+.hamburger span {
+    display: block;
+    width: 100%;
+    height: 2px;
+    background: var(--cyan);
+    border-radius: 1px;
+    transition: all 0.3s ease;
+    transform-origin: center;
+}
+
+/* Hamburger → X animation */
+.hamburger.active span:nth-child(1) {
+    transform: rotate(45deg) translate(3px, 3px);
+}
+
+.hamburger.active span:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(0);
+}
+
+.hamburger.active span:nth-child(3) {
+    transform: rotate(-45deg) translate(4px, -4px);
 }
 
 /* --- UI OVERLAY PANELS --- */
@@ -106,10 +161,13 @@ nav {
     height: 100%;
     display: flex;
     align-items: center;
-    padding: 0 5%;
+    /* Top padding always clears the nav */
+    padding: var(--nav-height) 5% 20px;
     opacity: 0;
     transform: translateY(50px);
     transition: opacity 0.8s ease, transform 0.8s ease;
+    /* NO overflow-y: auto — GSAP scroll handles everything */
+    overflow: hidden;
 }
 
 .data-section.active {
@@ -118,7 +176,7 @@ nav {
     pointer-events: auto;
 }
 
-/* Layout positioning for Desktop (Overridden in Media Queries for Mobile) */
+/* Layout positioning for Desktop */
 #sec-hero {
     justify-content: center;
     text-align: center;
@@ -168,9 +226,27 @@ nav {
     backdrop-filter: blur(15px);
     -webkit-backdrop-filter: blur(15px);
     border: 1px solid rgba(0, 255, 255, 0.15);
-    padding: clamp(30px, 5vw, 50px);
+    padding: clamp(25px, 4vw, 50px);
     border-radius: 16px;
     box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8);
+    /* Scrollable content box on small screens instead of section-level scroll */
+    max-height: calc(100vh - var(--nav-height) - 40px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 255, 255, 0.3) transparent;
+}
+
+.content-box::-webkit-scrollbar {
+    width: 4px;
+}
+
+.content-box::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.content-box::-webkit-scrollbar-thumb {
+    background: rgba(0, 255, 255, 0.3);
+    border-radius: 2px;
 }
 
 /* Fluid Typography */
@@ -402,13 +478,14 @@ p {
 /* Scroll Progress HUD */
 .telemetry {
     position: fixed;
-    bottom: 30px;
+    bottom: 20px;
     left: 5%;
     font-family: 'Share Tech Mono';
-    color: #555;
-    letter-spacing: 2px;
+    color: #444;
+    letter-spacing: 1px;
     z-index: 100;
-    font-size: clamp(0.7rem, 2vw, 1rem);
+    font-size: clamp(0.55rem, 1.5vw, 0.75rem);
+    opacity: 0.5;
 }
 
 .telemetry span {
@@ -532,50 +609,84 @@ p {
     border: 1px solid rgba(255, 0, 0, 0.3);
 }
 
-/* ========================================================
-   10. RESPONSIVE DESIGN 
-   ======================================================== */
+/* --- SITE FOOTER (replaces inline styles) --- */
+.site-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    padding: 25px 20px;
+    font-family: 'Share Tech Mono';
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    background: rgba(0, 2, 5, 0.8);
+    border-top: 1px solid rgba(0, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: 110;
+}
 
-/* --- RESPONSIVE BREAKPOINTS --- */
+.site-footer .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.site-footer .footer-links {
+    display: flex;
+    gap: 20px;
+}
+
+.site-footer .footer-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.site-footer .footer-links a:hover {
+    color: #00FFFF;
+}
+
+
+/* ========================================================
+   RESPONSIVE DESIGN — HARD-LOCKED BREAKPOINTS
+   ======================================================== */
 
 /* TABLET (max 900px) */
 @media (max-width: 900px) {
+    :root {
+        --nav-height: 70px;
+    }
+
     nav {
-        padding: 15px 5%;
-        background: rgba(1, 2, 4, 0.95);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
+        height: var(--nav-height);
     }
 
     .nav-links {
-        gap: 12px;
-        font-size: 0.75rem;
+        gap: 10px;
+        font-size: 0.72rem;
+        letter-spacing: 0.5px;
     }
 
     .data-section {
-        padding: 90px 5% 20px;
-        overflow-y: auto;
+        padding: calc(var(--nav-height) + 15px) 5% 20px;
         align-items: flex-start;
     }
 
-    #sec-hero {
-        padding-top: 80px;
-    }
-
     .content-box {
-        max-height: none;
-        overflow-y: visible;
+        max-height: calc(100vh - var(--nav-height) - 40px);
     }
-
-
 
     .us-mfg-banner {
         min-height: 200px;
     }
 
     .telemetry {
-        bottom: auto;
-        top: auto;
         display: none;
     }
 
@@ -584,32 +695,75 @@ p {
     }
 }
 
-/* MOBILE (max 600px) */
-@media (max-width: 600px) {
+/* MOBILE — hamburger kicks in (max 768px) */
+@media (max-width: 768px) {
+    :root {
+        --nav-height: 60px;
+    }
+
     nav {
+        height: var(--nav-height);
+    }
+
+    /* Show hamburger */
+    .hamburger {
+        display: flex;
+    }
+
+    /* Hide nav links by default, show as dropdown overlay */
+    .nav-links {
+        position: fixed;
+        top: var(--nav-height);
+        left: 0;
+        width: 100%;
         flex-direction: column;
         align-items: center;
-        padding: 12px 5%;
-        gap: 8px;
+        gap: 0;
+        background: rgba(0, 2, 5, 0.97);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(0, 255, 255, 0.15);
+        padding: 0;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+                    padding 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        white-space: normal;
+        font-size: 0.85rem;
+        letter-spacing: 1px;
+        z-index: 999;
     }
 
-    .nav-links {
-        gap: 8px;
-        font-size: 0.65rem;
-        letter-spacing: 0;
-        justify-content: center;
-        flex-wrap: wrap;
+    .nav-links.open {
+        max-height: 400px;
+        padding: 15px 0;
     }
 
-    .form-row {
-        flex-direction: column;
-        gap: 15px;
+    .nav-links a {
+        display: block;
+        width: 100%;
+        text-align: center;
+        padding: 12px 20px;
+        border-bottom: 1px solid rgba(0, 255, 255, 0.05);
+        transition: background 0.2s, color 0.3s;
+    }
+
+    .nav-links a:last-child {
+        border-bottom: none;
+    }
+
+    .nav-links a:hover {
+        background: rgba(0, 255, 255, 0.08);
     }
 
     .data-section {
-        padding: 120px 4% 20px;
+        padding: calc(var(--nav-height) + 15px) 4% 20px;
         align-items: flex-start;
-        overflow-y: auto;
+    }
+
+    .content-box {
+        max-height: calc(100vh - var(--nav-height) - 30px);
+        padding: 20px;
     }
 
     h1 {
@@ -624,13 +778,26 @@ p {
         font-size: 0.95rem;
     }
 
-    .content-box {
-        max-height: none;
-        overflow-y: visible;
-        padding: 20px;
+    /* Team section scrollable wrapper */
+    #sec-team > div {
+        max-height: calc(100vh - var(--nav-height) - 30px);
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(0, 255, 255, 0.3) transparent;
     }
 
+    .team-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
 
+    .app-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pillars-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
 
     .us-mfg-banner {
         min-height: 180px;
@@ -658,10 +825,35 @@ p {
         font-size: 0.65rem;
     }
 
-    footer>div {
-        flex-direction: column !important;
+    .form-row {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .site-footer .footer-inner {
+        flex-direction: column;
         text-align: center;
-        gap: 10px !important;
+        gap: 10px;
+    }
+}
+
+/* SMALL MOBILE (max 400px) */
+@media (max-width: 400px) {
+    :root {
+        --nav-height: 55px;
+    }
+
+    .brand {
+        font-size: 1.5rem;
+        letter-spacing: 4px;
+    }
+
+    .pillars-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .check-list {
+        columns: 1 !important;
     }
 }
 
