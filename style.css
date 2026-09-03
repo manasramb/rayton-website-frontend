@@ -542,8 +542,9 @@ p {
 }
 
 #sec-contact {
-    justify-content: center;
-    text-align: center;
+    padding: var(--nav-height) 0 0;
+    align-items: stretch;
+    justify-content: flex-start;
 }
 
 /* Scroll Progress HUD */
@@ -680,22 +681,53 @@ p {
     border: 1px solid rgba(255, 0, 0, 0.3);
 }
 
-/* --- SITE FOOTER (replaces inline styles) --- */
-.site-footer {
-    position: absolute;
-    bottom: 0;
-    left: 0;
+/* --- CONTACT SCROLL CONTAINER --- */
+.contact-scroll-container {
     width: 100%;
+    height: 100%;
+    max-height: calc(100vh - var(--nav-height));
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 255, 255, 0.3) transparent;
+}
+
+.contact-scroll-container::-webkit-scrollbar {
+    width: 4px;
+}
+
+.contact-scroll-container::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.contact-scroll-container::-webkit-scrollbar-thumb {
+    background: rgba(0, 255, 255, 0.3);
+    border-radius: 2px;
+}
+
+.contact-scroll-container .content-box {
+    margin: 20px auto 30px;
+    max-height: none;
+    overflow: visible;
+}
+
+/* --- SITE FOOTER --- */
+.site-footer {
+    position: relative;
+    width: 100%;
+    margin-top: auto;
     text-align: center;
-    padding: 25px 20px;
+    padding: 20px 5%;
     font-family: 'Share Tech Mono';
     color: var(--text-muted);
     font-size: 0.85rem;
-    background: rgba(0, 2, 5, 0.8);
+    background: rgba(0, 2, 5, 0.85);
     border-top: 1px solid rgba(0, 255, 255, 0.1);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    z-index: 110;
+    flex-shrink: 0;
 }
 
 .site-footer .footer-inner {

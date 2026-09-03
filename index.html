@@ -331,84 +331,86 @@
         </section>
 
         <section class="data-section" id="sec-contact">
-            <div class="content-box">
-                <span class="hud-label">// 07: CONTACT</span>
-                <h2>Ready to Build with Rayton?</h2>
-                <p>Speak with our team about wafer samples, commercial partnerships, or manufacturing opportunities.</p>
-                <form id="contact-form" action="https://api.web3forms.com/submit" method="POST" class="contact-form">
-                    <input type="hidden" name="access_key" value="39d46e55-920c-42df-a083-4654f1757841">
-                    
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Name*</label>
-                            <input type="text" name="name" required>
+            <div class="contact-scroll-container">
+                <div class="content-box">
+                    <span class="hud-label">// 07: CONTACT</span>
+                    <h2>Ready to Build with Rayton?</h2>
+                    <p>Speak with our team about wafer samples, commercial partnerships, or manufacturing opportunities.</p>
+                    <form id="contact-form" action="https://api.web3forms.com/submit" method="POST" class="contact-form">
+                        <input type="hidden" name="access_key" value="39d46e55-920c-42df-a083-4654f1757841">
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Name*</label>
+                                <input type="text" name="name" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Work Email*</label>
+                                <input type="email" name="email" required>
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label>Work Email*</label>
-                            <input type="email" name="email" required>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Company / Organization*</label>
+                                <input type="text" name="organization" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Job Title</label>
+                                <input type="text" name="job_title">
+                            </div>
                         </div>
-                    </div>
-                    
-                    <div class="form-row">
+
                         <div class="form-group">
-                            <label>Company / Organization*</label>
-                            <input type="text" name="organization" required>
+                            <label>What are you interested in?*</label>
+                            <select name="interest" required>
+                                <option value="" disabled selected>Select an option...</option>
+                                <option value="Wafer Samples / Product Evaluation">Wafer Samples / Product Evaluation</option>
+                                <option value="Purchasing / Commercial Supply">Purchasing / Commercial Supply</option>
+                                <option value="Technical Collaboration">Technical Collaboration</option>
+                                <option value="Manufacturing Partnership">Manufacturing Partnership</option>
+                                <option value="Research & Development">Research & Development</option>
+                                <option value="Government / Defense">Government / Defense</option>
+                                <option value="Investment">Investment</option>
+                                <option value="Other">Other</option>
+                            </select>
                         </div>
+
                         <div class="form-group">
-                            <label>Job Title</label>
-                            <input type="text" name="job_title">
+                            <label>Tell us about your application or what you're looking to accomplish.*</label>
+                            <textarea name="message" required placeholder="Briefly describe your application, technical requirements, or partnership opportunity."></textarea>
                         </div>
-                    </div>
+                        
+                        <div class="form-group">
+                            <label>Preferred Next Step</label>
+                            <select name="next_step">
+                                <option value="" disabled selected>Select next step...</option>
+                                <option value="Request a Sample">Request a Sample</option>
+                                <option value="Technical Discussion">Technical Discussion</option>
+                                <option value="Commercial Discussion">Commercial Discussion</option>
+                                <option value="Partnership Discussion">Partnership Discussion</option>
+                                <option value="General Information">General Information</option>
+                            </select>
+                        </div>
 
-                    <div class="form-group">
-                        <label>What are you interested in?*</label>
-                        <select name="interest" required>
-                            <option value="" disabled selected>Select an option...</option>
-                            <option value="Wafer Samples / Product Evaluation">Wafer Samples / Product Evaluation</option>
-                            <option value="Purchasing / Commercial Supply">Purchasing / Commercial Supply</option>
-                            <option value="Technical Collaboration">Technical Collaboration</option>
-                            <option value="Manufacturing Partnership">Manufacturing Partnership</option>
-                            <option value="Research & Development">Research & Development</option>
-                            <option value="Government / Defense">Government / Defense</option>
-                            <option value="Investment">Investment</option>
-                            <option value="Other">Other</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Tell us about your application or what you're looking to accomplish.*</label>
-                        <textarea name="message" required placeholder="Briefly describe your application, technical requirements, or partnership opportunity."></textarea>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label>Preferred Next Step</label>
-                        <select name="next_step">
-                            <option value="" disabled selected>Select next step...</option>
-                            <option value="Request a Sample">Request a Sample</option>
-                            <option value="Technical Discussion">Technical Discussion</option>
-                            <option value="Commercial Discussion">Commercial Discussion</option>
-                            <option value="Partnership Discussion">Partnership Discussion</option>
-                            <option value="General Information">General Information</option>
-                        </select>
-                    </div>
-
-                    <button type="submit" id="contact-submit-btn" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Submit Inquiry</button>
-                    
-                    <div id="form-result" class="form-result" style="display: none;"></div>
-                </form>
-            </div>
-
-            <footer class="site-footer">
-                <div class="footer-inner">
-                    <div>&copy;
-                        <script>document.write(new Date().getFullYear())</script> Rayton. All rights reserved.
-                    </div>
-                    <div class="footer-links">
-                        <a href="#">Privacy Policy</a>
-                        <a href="#">Terms of Service</a>
-                    </div>
+                        <button type="submit" id="contact-submit-btn" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Submit Inquiry</button>
+                        
+                        <div id="form-result" class="form-result" style="display: none;"></div>
+                    </form>
                 </div>
-            </footer>
+
+                <footer class="site-footer">
+                    <div class="footer-inner">
+                        <div>&copy;
+                            <script>document.write(new Date().getFullYear())</script> Rayton. All rights reserved.
+                        </div>
+                        <div class="footer-links">
+                            <a href="#">Privacy Policy</a>
+                            <a href="#">Terms of Service</a>
+                        </div>
+                    </div>
+                </footer>
+            </div>
         </section>
     </div>
 
