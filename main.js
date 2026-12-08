@@ -3,28 +3,30 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
         // ========================================================
         // 0. DYNAMIC BODY HEIGHT & MOBILE DETECTION
         // ========================================================
         const NUM_SECTIONS = 7; // hero, problem, tech, yield, apps, partners, team, contact = 7 transitions
         const SECTION_SCROLL_MULTIPLIER = 1.4; // scroll distance per section in vh
+        const MOBILE_FLOW_BREAKPOINT = 900;
+
+        function isMobileFlow() {
+            return window.innerWidth <= MOBILE_FLOW_BREAKPOINT;
+        }
 
         function computeBodyHeight() {
             return Math.round(window.innerHeight * NUM_SECTIONS * SECTION_SCROLL_MULTIPLIER);
         }
 
         function setBodyHeight() {
-            document.body.style.height = computeBodyHeight() + 'px';
+            if (isMobileFlow()) {
+                document.body.style.height = '';
+            } else {
+                document.body.style.height = computeBodyHeight() + 'px';
+            }
             ScrollTrigger.refresh();
-        }
-
-        // Set on load
-        setBodyHeight();
-
-        // Reactive isMobile — rechecked on resize
-        function getIsMobile() {
-            return window.innerWidth < 768;
         }
 
         // ========================================================
@@ -92,8 +94,8 @@ gsap.registerPlugin(ScrollTrigger);
 
         // Responsive Camera Distance
         function updateCameraZ() {
-            if(window.innerWidth < 768) {
-                camera.position.set(0, 0, 35); // Pull camera back further on mobile
+            if (isMobileFlow()) {
+                camera.position.set(0, 0, 35); // Pull camera back further on mobile/tablet
             } else {
                 camera.position.set(0, 0, 25);
             }
@@ -107,16 +109,27 @@ gsap.registerPlugin(ScrollTrigger);
         }
         animate();
 
-        // Debounced resize handler
+        // Debounced resize handler — ignore mobile address-bar height changes
+        let lastWindowWidth = window.innerWidth;
         let resizeTimer;
         window.addEventListener('resize', () => {
             clearTimeout(resizeTimer);
             resizeTimer = setTimeout(() => {
+                const widthChanged = window.innerWidth !== lastWindowWidth;
+                if (isMobileFlow() && !widthChanged) {
+                    return;
+                }
+                lastWindowWidth = window.innerWidth;
                 camera.aspect = window.innerWidth / window.innerHeight;
                 camera.updateProjectionMatrix();
                 renderer.setSize(window.innerWidth, window.innerHeight);
                 updateCameraZ();
-                setBodyHeight();
+                if (!isMobileFlow()) {
+                    setBodyHeight();
+                } else {
+                    document.body.style.height = '';
+                    ScrollTrigger.refresh();
+                }
             }, 150);
         });
 
@@ -127,99 +140,191 @@ gsap.registerPlugin(ScrollTrigger);
         const sysPhase = document.getElementById('sys-phase');
         const beamEnergy = document.getElementById('beam-energy');
 
-        const tl = gsap.timeline({
-            scrollTrigger: {
-                trigger: document.body,
-                start: "top top",
-                end: "bottom bottom",
-                scrub: 1.5,
-                onUpdate: (self) => {
-                    beamEnergy.innerText = (self.progress * 14.5).toFixed(1) + " TeV";
-                    const navHome = document.getElementById('nav-home');
-                    if (navHome) {
-                        navHome.style.display = self.progress > 0.02 ? 'inline-block' : 'none';
-                    }
-                }
+        function setActiveNav(navId) {
+            document.querySelectorAll('.nav-links a').forEach(el => el.classList.remove('nav-active'));
+            if (navId) {
+                const activeLink = document.getElementById(navId);
+                if (activeLink) activeLink.classList.add('nav-active');
             }
-        });
-
-        function swapUI(outId, inId, phaseText, navId, prevPhaseText, prevNavId) {
-            tl.to(outId, { opacity: 0, y: -50, duration: 1, ease: "power2.in" })
-              .set(outId, { className: "data-section" })
-              .set(inId, { className: "data-section active" })
-              .to(inId, { opacity: 1, y: 0, duration: 1, ease: "power2.out", 
-                  onStart: () => {
-                      sysPhase.innerText = phaseText;
-                      document.querySelectorAll('.nav-links a').forEach(el => el.classList.remove('nav-active'));
-                      if (navId) {
-                          const activeLink = document.getElementById(navId);
-                          if (activeLink) activeLink.classList.add('nav-active');
-                      }
-                  },
-                  onReverseComplete: () => {
-                      sysPhase.innerText = prevPhaseText;
-                      document.querySelectorAll('.nav-links a').forEach(el => el.classList.remove('nav-active'));
-                      if (prevNavId) {
-                          const activeLink = document.getElementById(prevNavId);
-                          if (activeLink) activeLink.classList.add('nav-active');
-                      }
-                  }
-              }, "-=0.5");
         }
 
-        // Use getter function so mobile flag is always current
-        const isMobile = getIsMobile();
-        const crystalShiftX = isMobile ? 0 : 5;
+        function updateTelemetryHUD(progress) {
+            beamEnergy.innerText = (progress * 14.5).toFixed(1) + " TeV";
+            const navHome = document.getElementById('nav-home');
+            if (navHome) {
+                navHome.style.display = progress > 0.02 ? '' : 'none';
+            }
+        }
 
-        // PHASE 1: Hero -> Problem
-        tl.to(waferGroup.scale, { x: 1.5, y: 1.5, z: 1.5, duration: 3, ease: "power1.inOut" }, 0)
-          .to(waferGroup.position, { x: crystalShiftX, duration: 3, ease: "power1.inOut" }, 0); 
-        swapUI("#sec-hero", "#sec-problem", "ANALYZING BULK CRYSTAL", "nav-products", "AWAITING SEQUENCE", "nav-home");
+        const mm = gsap.matchMedia();
 
-        // PHASE 2: Problem -> Tech
-        tl.to(waferGroup.position, { x: -crystalShiftX, duration: 3, ease: "power1.inOut" }, "+=0.2") 
-          .to(particleBeam.material, { opacity: 0.8, duration: 0.5 }, "-=2") 
-          .to(particleBeam.position, { y: 0, duration: 1.5, ease: "power4.in" }, "-=1.5") 
-          .to(spotLight, { intensity: 50, duration: 0.5, yoyo: true, repeat: 1 }, "-=0.5") 
-          .to(particleBeam.material, { opacity: 0, duration: 0.5 }); 
-        swapUI("#sec-problem", "#sec-tech", "ION-IMPLANTATION ACTIVE", "nav-tech", "ANALYZING BULK CRYSTAL", "nav-products");
+        // DESKTOP: Fixed scrollytelling experience (> 900px)
+        mm.add("(min-width: 901px)", () => {
+            setBodyHeight();
+            gsap.set('.data-section:not(#sec-hero)', { opacity: 0, y: 50 });
+            gsap.set('#sec-hero', { opacity: 1, y: 0 });
 
-        // PHASE 3: Tech -> Yield
-        tl.to(waferGroup.position, { x: isMobile ? 0 : 4, duration: 3, ease: "power2.inOut" }, "+=0.2")
-          .to(waferGroup.rotation, { x: 0, duration: 3, ease: "power2.inOut" }, "-=3"); 
-        
-        wafers.forEach((wafer, i) => {
-            const spreadDistance = (i - numWafers/2) * 2.5; 
-            tl.to(wafer.position, { y: spreadDistance, duration: 3, ease: "back.out(1.5)" }, "-=3");
+            const tl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: document.body,
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: 1.5,
+                    onUpdate: (self) => updateTelemetryHUD(self.progress)
+                }
+            });
+
+            function swapUI(outId, inId, phaseText, navId, prevPhaseText, prevNavId) {
+                tl.to(outId, { opacity: 0, y: -50, duration: 0.8, ease: "power2.in" })
+                  .set(outId, { className: "data-section" })
+                  .set(inId, { className: "data-section active" })
+                  .fromTo(inId,
+                      { opacity: 0, y: 50 },
+                      {
+                          opacity: 1,
+                          y: 0,
+                          duration: 0.8,
+                          ease: "power2.out",
+                          onStart: () => {
+                              sysPhase.innerText = phaseText;
+                              setActiveNav(navId);
+                          },
+                          onReverseComplete: () => {
+                              sysPhase.innerText = prevPhaseText;
+                              setActiveNav(prevNavId);
+                          }
+                      }
+                  );
+            }
+
+            const crystalShiftX = 5;
+
+            // PHASE 1: Hero -> Problem
+            tl.to(waferGroup.scale, { x: 1.5, y: 1.5, z: 1.5, duration: 3, ease: "power1.inOut" }, 0)
+              .to(waferGroup.position, { x: crystalShiftX, duration: 3, ease: "power1.inOut" }, 0);
+            swapUI("#sec-hero", "#sec-problem", "ANALYZING BULK CRYSTAL", "nav-products", "AWAITING SEQUENCE", "nav-home");
+
+            // PHASE 2: Problem -> Tech
+            tl.to(waferGroup.position, { x: -crystalShiftX, duration: 3, ease: "power1.inOut" }, "+=0.2")
+              .to(particleBeam.material, { opacity: 0.8, duration: 0.5 }, "-=2")
+              .to(particleBeam.position, { y: 0, duration: 1.5, ease: "power4.in" }, "-=1.5")
+              .to(spotLight, { intensity: 50, duration: 0.5, yoyo: true, repeat: 1 }, "-=0.5")
+              .to(particleBeam.material, { opacity: 0, duration: 0.5 });
+            swapUI("#sec-problem", "#sec-tech", "ION-IMPLANTATION ACTIVE", "nav-tech", "ANALYZING BULK CRYSTAL", "nav-products");
+
+            // PHASE 3: Tech -> Yield
+            tl.to(waferGroup.position, { x: 4, duration: 3, ease: "power2.inOut" }, "+=0.2")
+              .to(waferGroup.rotation, { x: 0, duration: 3, ease: "power2.inOut" }, "-=3");
+
+            wafers.forEach((wafer, i) => {
+                const spreadDistance = (i - numWafers / 2) * 2.5;
+                tl.to(wafer.position, { y: spreadDistance, duration: 3, ease: "back.out(1.5)" }, "-=3");
+            });
+            swapUI("#sec-tech", "#sec-yield", "EXFOLIATION COMPLETE : 10X MULTIPLIER", "nav-tech", "ION-IMPLANTATION ACTIVE", "nav-tech");
+
+            // PHASE 4: Yield -> Apps
+            tl.to(waferGroup.position, { x: -8, z: 15, duration: 3, ease: "power1.inOut" }, "+=0.2")
+              .to(waferGroup.rotation, { x: Math.PI / 2, y: Math.PI / 8, duration: 3, ease: "power1.inOut" }, "-=3");
+            swapUI("#sec-yield", "#sec-apps", "DEPLOYING TO FOUNDRY", "nav-apps", "EXFOLIATION COMPLETE : 10X MULTIPLIER", "nav-tech");
+
+            // PHASE 5: Apps -> Partners
+            tl.to(waferGroup.position, { x: 0, y: 0, z: -15, duration: 3, ease: "power2.inOut" }, "+=0.2")
+              .to(waferGroup.rotation, { x: Math.PI / 2, y: 0, z: Math.PI / 2, duration: 3, ease: "power2.inOut" }, "-=3");
+
+            wafers.forEach((wafer, i) => {
+                const rackDistance = (i - numWafers / 2) * 1.5;
+                tl.to(wafer.position, { y: rackDistance, duration: 3, ease: "power2.inOut" }, "-=3");
+            });
+            swapUI("#sec-apps", "#sec-partners", "INTEGRATION PROTOCOL INITIATED", "nav-partners", "DEPLOYING TO FOUNDRY", "nav-apps");
+
+            // PHASE 6: Partners -> Team (Leadership)
+            tl.to(waferGroup.rotation, { y: Math.PI, duration: 3, ease: "power1.inOut" }, "+=0.2")
+              .to(waferGroup.scale, { x: 1.2, y: 1.2, z: 1.2, duration: 3, ease: "power1.inOut" }, "-=3");
+            swapUI("#sec-partners", "#sec-team", "ACCESSING LEADERSHIP NODE", "nav-investors", "INTEGRATION PROTOCOL INITIATED", "nav-partners");
+
+            // PHASE 7: Team -> Contact
+            tl.to(waferGroup.rotation, { x: 0, y: 0, z: 0, duration: 3, ease: "power2.inOut" }, "+=0.2")
+              .to(waferGroup.position, { z: -5, duration: 3, ease: "power2.inOut" }, "-=3");
+            swapUI("#sec-team", "#sec-contact", "AWAITING USER INPUT", "nav-contact", "ACCESSING LEADERSHIP NODE", "nav-investors");
+
+            tl.to({}, { duration: 0.5 });
+
+            return () => {
+                document.body.style.height = '';
+            };
         });
-        swapUI("#sec-tech", "#sec-yield", "EXFOLIATION COMPLETE : 10X MULTIPLIER", "nav-tech", "ION-IMPLANTATION ACTIVE", "nav-tech");
 
-        // PHASE 4: Yield -> Apps
-        tl.to(waferGroup.position, { x: isMobile ? 0 : -8, z: 15, duration: 3, ease: "power1.inOut" }, "+=0.2") 
-          .to(waferGroup.rotation, { x: Math.PI / 2, y: Math.PI / 8, duration: 3, ease: "power1.inOut" }, "-=3"); 
-        swapUI("#sec-yield", "#sec-apps", "DEPLOYING TO FOUNDRY", "nav-apps", "EXFOLIATION COMPLETE : 10X MULTIPLIER", "nav-tech");
+        // MOBILE & TABLET: Natural document flow with 3D-only background scrub (<= 900px)
+        mm.add("(max-width: 900px)", () => {
+            document.body.style.height = '';
+            gsap.set('.data-section', { clearProps: 'opacity,transform,y' });
 
-        // PHASE 5: Apps -> Partners
-        tl.to(waferGroup.position, { x: 0, y: 0, z: -15, duration: 3, ease: "power2.inOut" }, "+=0.2")
-          .to(waferGroup.rotation, { x: Math.PI / 2, y: 0, z: Math.PI / 2, duration: 3, ease: "power2.inOut" }, "-=3");
-        
-        wafers.forEach((wafer, i) => {
-            const rackDistance = (i - numWafers/2) * 1.5; 
-            tl.to(wafer.position, { y: rackDistance, duration: 3, ease: "power2.inOut" }, "-=3");
+            const tl3d = gsap.timeline({
+                scrollTrigger: {
+                    trigger: '#ui-layer',
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: 0.5,
+                    onUpdate: (self) => updateTelemetryHUD(self.progress)
+                }
+            });
+
+            // 3D-only animation phases (wafer stays horizontally centered)
+            tl3d.to(waferGroup.scale, { x: 1.5, y: 1.5, z: 1.5, duration: 3, ease: "power1.inOut" }, 0)
+                .to(waferGroup.position, { x: 0, duration: 3, ease: "power1.inOut" }, 0)
+                .to(particleBeam.material, { opacity: 0.8, duration: 0.5 }, "+=0.5")
+                .to(particleBeam.position, { y: 0, duration: 1.5, ease: "power4.in" }, "-=0.2")
+                .to(spotLight, { intensity: 50, duration: 0.5, yoyo: true, repeat: 1 }, "-=0.5")
+                .to(particleBeam.material, { opacity: 0, duration: 0.5 })
+                .to(waferGroup.rotation, { x: 0, duration: 3, ease: "power2.inOut" }, "+=0.2");
+
+            wafers.forEach((wafer, i) => {
+                const spreadDistance = (i - numWafers / 2) * 2.5;
+                tl3d.to(wafer.position, { y: spreadDistance, duration: 3, ease: "back.out(1.5)" }, "-=3");
+            });
+
+            tl3d.to(waferGroup.position, { x: 0, z: 15, duration: 3, ease: "power1.inOut" }, "+=0.2")
+                .to(waferGroup.rotation, { x: Math.PI / 2, y: Math.PI / 8, duration: 3, ease: "power1.inOut" }, "-=3")
+                .to(waferGroup.position, { x: 0, y: 0, z: -15, duration: 3, ease: "power2.inOut" }, "+=0.2")
+                .to(waferGroup.rotation, { x: Math.PI / 2, y: 0, z: Math.PI / 2, duration: 3, ease: "power2.inOut" }, "-=3");
+
+            wafers.forEach((wafer, i) => {
+                const rackDistance = (i - numWafers / 2) * 1.5;
+                tl3d.to(wafer.position, { y: rackDistance, duration: 3, ease: "power2.inOut" }, "-=3");
+            });
+
+            tl3d.to(waferGroup.rotation, { y: Math.PI, duration: 3, ease: "power1.inOut" }, "+=0.2")
+                .to(waferGroup.scale, { x: 1.2, y: 1.2, z: 1.2, duration: 3, ease: "power1.inOut" }, "-=3")
+                .to(waferGroup.rotation, { x: 0, y: 0, z: 0, duration: 3, ease: "power2.inOut" }, "+=0.2")
+                .to(waferGroup.position, { z: -5, duration: 3, ease: "power2.inOut" }, "-=3");
+
+            const sectionTriggers = [
+                { id: '#sec-hero', phase: 'AWAITING SEQUENCE', navId: 'nav-home' },
+                { id: '#sec-problem', phase: 'ANALYZING BULK CRYSTAL', navId: 'nav-products' },
+                { id: '#sec-tech', phase: 'ION-IMPLANTATION ACTIVE', navId: 'nav-tech' },
+                { id: '#sec-yield', phase: 'EXFOLIATION COMPLETE : 10X MULTIPLIER', navId: 'nav-tech' },
+                { id: '#sec-apps', phase: 'DEPLOYING TO FOUNDRY', navId: 'nav-apps' },
+                { id: '#sec-partners', phase: 'INTEGRATION PROTOCOL INITIATED', navId: 'nav-partners' },
+                { id: '#sec-team', phase: 'ACCESSING LEADERSHIP NODE', navId: 'nav-investors' },
+                { id: '#sec-contact', phase: 'AWAITING USER INPUT', navId: 'nav-contact' }
+            ];
+
+            sectionTriggers.forEach(({ id, phase, navId }) => {
+                ScrollTrigger.create({
+                    trigger: id,
+                    start: 'top 55%',
+                    end: 'bottom 45%',
+                    onEnter: () => {
+                        sysPhase.innerText = phase;
+                        setActiveNav(navId);
+                    },
+                    onEnterBack: () => {
+                        sysPhase.innerText = phase;
+                        setActiveNav(navId);
+                    }
+                });
+            });
         });
-        swapUI("#sec-apps", "#sec-partners", "INTEGRATION PROTOCOL INITIATED", "nav-partners", "DEPLOYING TO FOUNDRY", "nav-apps");
-
-        // PHASE 6: Partners -> Team (Leadership)
-        tl.to(waferGroup.rotation, { y: Math.PI, duration: 3, ease: "power1.inOut" }, "+=0.2")
-          .to(waferGroup.scale, { x: 1.2, y: 1.2, z: 1.2, duration: 3, ease: "power1.inOut" }, "-=3");
-        swapUI("#sec-partners", "#sec-team", "ACCESSING LEADERSHIP NODE", "nav-investors", "INTEGRATION PROTOCOL INITIATED", "nav-partners");
-
-        // PHASE 7: Team -> Contact
-        tl.to(waferGroup.rotation, { x: 0, y: 0, z: 0, duration: 3, ease: "power2.inOut" }, "+=0.2")
-          .to(waferGroup.position, { z: -5, duration: 3, ease: "power2.inOut" }, "-=3");
-        swapUI("#sec-team", "#sec-contact", "AWAITING USER INPUT", "nav-contact", "ACCESSING LEADERSHIP NODE", "nav-investors");
-
-        tl.to({}, { duration: 0.5 });
 
         // ========================================================
         // 3. NAVIGATION HANDLERS
@@ -235,10 +340,37 @@ gsap.registerPlugin(ScrollTrigger);
             'nav-contact': 0.98
         };
 
-        function handleNavClick(e) {
-            e.preventDefault();
-            const id = e.currentTarget.id;
-            const progress = navMap[id];
+        const navSectionMap = {
+            'nav-home': '#sec-hero',
+            'nav-products': '#sec-problem',
+            'nav-tech': '#sec-tech',
+            'nav-apps': '#sec-apps',
+            'nav-partners': '#sec-partners',
+            'nav-investors': '#sec-team',
+            'nav-contact': '#sec-contact'
+        };
+
+        function scrollToNavTarget(navId) {
+            if (isMobileFlow()) {
+                if (navId === 'nav-home') {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    return;
+                }
+                const targetSelector = navSectionMap[navId];
+                const targetEl = targetSelector ? document.querySelector(targetSelector) : null;
+                if (targetEl) {
+                    const navEl = document.querySelector('nav');
+                    const navHeight = navEl ? navEl.offsetHeight : 60;
+                    const targetTop = targetEl.getBoundingClientRect().top + window.scrollY - navHeight;
+                    window.scrollTo({
+                        top: Math.max(0, targetTop),
+                        behavior: 'smooth'
+                    });
+                }
+                return;
+            }
+
+            const progress = navMap[navId];
             if (progress !== undefined) {
                 const totalScroll = document.body.scrollHeight - window.innerHeight;
                 window.scrollTo({
@@ -246,13 +378,18 @@ gsap.registerPlugin(ScrollTrigger);
                     behavior: 'smooth'
                 });
             }
+        }
+
+        function handleNavClick(e) {
+            e.preventDefault();
+            scrollToNavTarget(e.currentTarget.id);
             // Close hamburger menu on nav click (mobile)
             closeHamburger();
         }
 
         document.getElementById('nav-brand').addEventListener('click', (e) => {
             e.preventDefault();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            scrollToNavTarget('nav-home');
             closeHamburger();
         });
 
@@ -304,11 +441,7 @@ gsap.registerPlugin(ScrollTrigger);
                 }
 
                 // Smoothly scroll to the Contact section
-                const totalScroll = document.body.scrollHeight - window.innerHeight;
-                window.scrollTo({
-                    top: navMap['nav-contact'] * totalScroll,
-                    behavior: 'smooth'
-                });
+                scrollToNavTarget('nav-contact');
                 
                 closeHamburger();
             });
